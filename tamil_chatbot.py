@@ -10,7 +10,7 @@ from sklearn.metrics import confusion_matrix, classification_report
 from sentence_transformers import SentenceTransformer, util
 from transformers import pipeline
 
-# -------------------- LOAD DATA -------------------- #
+
 DATA_PATH ="nlpdataset.csv"
 try:
     df = pd.read_csv(DATA_PATH, encoding="utf-8-sig").fillna("")
@@ -31,7 +31,7 @@ df["input_norm"] = (
     .str.strip()
 )
 
-# -------------------- MODELS -------------------- #
+
 print(" Loading upgraded multilingual transformer (MiniLM v2)...")
 model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")  # Compact & accurate
 print(" Sentence embedding model loaded!\n")
@@ -43,13 +43,13 @@ zero_shot_classifier = pipeline(
 )
 print(" Zero-shot model ready!\n")
 
-# -------------------- EMBEDDINGS -------------------- #
+
 print(" Computing embeddings...")
 df["embedding"] = df["input_norm"].apply(lambda x: model.encode(x, convert_to_tensor=True))
 all_embeddings = torch.stack(df["embedding"].tolist())
 print(f" Completed embeddings for {len(df)} sentences.\n")
 
-# -------------------- HYBRID ACCURACY CHECK -------------------- #
+
 correct = 0
 for i, row in df.iterrows():
     emb = row["embedding"]
@@ -68,7 +68,7 @@ else:
 
 print(f" Model Accuracy: {boos_acc}%\n")
 
-# -------------------- VISUALIZATION SECTION -------------------- #
+
 print("Generating graphs...")
 
 predicted_intents = []
@@ -82,7 +82,7 @@ for i, row in df.iterrows():
     predicted_intents.append(df.iloc[best_idx]["intent"].strip().lower())
     true_intents.append(row["intent"].strip().lower())
 
-# Confusion Matrix
+
 cm = confusion_matrix(true_intents, predicted_intents, labels=sorted(df["intent"].unique()))
 plt.figure(figsize=(12, 8))
 sns.heatmap(cm, annot=True, fmt='d', cmap="coolwarm",
@@ -94,7 +94,7 @@ plt.ylabel("True Intent")
 plt.tight_layout()
 #plt.show()
 
-# Accuracy Bar Graph
+
 plt.figure(figsize=(6, 4))
 plt.bar(["Model Accuracy"], [boos_acc], color="skyblue")
 plt.ylim(0, 100)
@@ -103,11 +103,11 @@ plt.ylabel("Accuracy (%)")
 plt.text(0, boos_acc + 1, f"{boos_acc:.2f}%", ha="center", fontweight="bold")
 #plt.show()
 
-# Classification Report
+
 print("\nClassification Report:")
 print(classification_report(true_intents, predicted_intents))
 
-# -------------------- EXTRA TIPS -------------------- #
+
 extra_tips = {
     "sadness": ["நீங்கள் ஒருபோதும் தனியாக இல்லை ❤", "சின்ன சிரிப்பே பெரிய மாற்றம்! 😊"],
     "stress": ["சிறிது ஓய்வு எடுத்து மூச்சை ஈடு விடுங்கள் 🌬", "தண்ணீர் குடித்து மனதை தளர்த்துங்கள் 💧"],
@@ -116,7 +116,7 @@ extra_tips = {
     "help": ["நான் உங்களுடன் இருக்கிறேன் 🤝", "உதவி தேவைப்பட்டால் தயங்க வேண்டாம் ❤"]
 }
 
-# -------------------- RESPONSE FUNCTION -------------------- #
+
 def get_bot_response(user_input: str):
     if not user_input.strip():
         return "தயவுசெய்து உங்கள் உணர்வுகளைப் பகிருங்கள் 😊"
@@ -162,7 +162,7 @@ def get_bot_response(user_input: str):
         "நீங்கள் எப்படி உணர்கிறீர்கள் என்று சொல்லுங்கள் "
     ])
 
-# -------------------- GRADIO UI -------------------- #
+
 def tamil_greeting():
     return random.choice([
         "வணக்கம்! 😊 இன்று எப்படி உணர்கிறீர்கள்?",
@@ -189,4 +189,5 @@ with gr.Blocks() as demo:
 
 if __name__ == "__main__":
     print("\n  Tamil Therapy Chatbot ")
+
     demo.launch(share=False)
